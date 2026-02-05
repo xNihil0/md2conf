@@ -48,6 +48,7 @@ class Arguments(argparse.Namespace):
     line_numbers: bool
     local: bool
     headers: dict[str, str]
+    api_version: str
 
 
 class KwargsAppendAction(argparse.Action):
@@ -194,6 +195,13 @@ def get_parser() -> argparse.ArgumentParser:
         metavar="KEY=VALUE",
         help="Apply custom headers to all Confluence API requests.",
     )
+    parser.add_argument(
+        "--api-version",
+        dest="api_version",
+        choices=["v1", "v2"],
+        default="v2",
+        help="Confluence REST API version. 'v1' for Server/Data Center, 'v2' for Cloud. (default: v2)",
+    )
     return parser
 
 
@@ -275,6 +283,7 @@ def main() -> None:
                 api_key=args.api_key,
                 space_key=args.space,
                 headers=args.headers,
+                api_version=args.api_version,
             )
         except ArgumentError as e:
             parser.error(str(e))

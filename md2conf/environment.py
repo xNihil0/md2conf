@@ -91,6 +91,7 @@ class ConnectionProperties:
     :param user_name: Confluence user name.
     :param api_key: Confluence API key.
     :param headers: Additional HTTP headers to pass to Confluence REST API calls.
+    :param api_version: Confluence REST API version ('v1' or 'v2').
     """
 
     domain: str | None
@@ -100,6 +101,7 @@ class ConnectionProperties:
     user_name: str | None
     api_key: str
     headers: dict[str, str] | None
+    api_version: str
 
     def __init__(
         self,
@@ -111,6 +113,7 @@ class ConnectionProperties:
         api_key: str | None = None,
         space_key: str | None = None,
         headers: dict[str, str] | None = None,
+        api_version: str | None = None,
     ) -> None:
         opt_api_url = api_url or os.getenv("CONFLUENCE_API_URL")
         opt_domain = domain or os.getenv("CONFLUENCE_DOMAIN")
@@ -118,6 +121,7 @@ class ConnectionProperties:
         opt_space_key = space_key or os.getenv("CONFLUENCE_SPACE_KEY")
         opt_user_name = user_name or os.getenv("CONFLUENCE_USER_NAME")
         opt_api_key = api_key or os.getenv("CONFLUENCE_API_KEY")
+        opt_api_version = api_version or os.getenv("CONFLUENCE_API_VERSION") or "v2"
 
         if not opt_api_key:
             raise ArgumentError("Confluence API key not specified")
@@ -133,3 +137,4 @@ class ConnectionProperties:
         self.user_name = opt_user_name
         self.api_key = opt_api_key
         self.headers = headers
+        self.api_version = opt_api_version

@@ -18,7 +18,7 @@ import typing
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from typing import Any, TypeVar, overload
+from typing import TYPE_CHECKING, Any, TypeVar, overload
 from urllib.parse import urlencode, urlparse, urlunparse
 
 import requests
@@ -29,6 +29,9 @@ from .compatibility import override
 from .environment import ArgumentError, ConfluenceError, ConnectionProperties, PageError
 from .metadata import ConfluenceSiteMetadata
 from .serializer import JsonType, json_to_object, object_to_json_payload
+
+if TYPE_CHECKING:
+    from .api_v1 import ConfluenceV1Session
 
 T = TypeVar("T")
 
@@ -372,12 +375,12 @@ class ConfluenceAPI:
     """
 
     properties: ConnectionProperties
-    session: "ConfluenceSession | None" = None
+    session: "ConfluenceSession | ConfluenceV1Session | None" = None
 
     def __init__(self, properties: ConnectionProperties | None = None) -> None:
         self.properties = properties or ConnectionProperties()
 
-    def __enter__(self) -> "ConfluenceSession":
+    def __enter__(self) -> "ConfluenceSession | ConfluenceV1Session":
         """
         Opens a connection to a Confluence server.
         """
@@ -393,13 +396,23 @@ class ConfluenceAPI:
         if self.properties.headers:
             session.headers.update(self.properties.headers)
 
-        self.session = ConfluenceSession(
-            session,
-            api_url=self.properties.api_url,
-            domain=self.properties.domain,
-            base_path=self.properties.base_path,
-            space_key=self.properties.space_key,
-        )
+        if self.properties.api_version == "v1":
+            from .api_v1 import ConfluenceV1Session
+
+            self.session = ConfluenceV1Session(
+                session,
+                domain=self.properties.domain,
+                base_path=self.properties.base_path,
+                space_key=self.properties.space_key,
+            )
+        else:
+            self.session = ConfluenceSession(
+                session,
+                api_url=self.properties.api_url,
+                domain=self.properties.domain,
+                base_path=self.properties.base_path,
+                space_key=self.properties.space_key,
+            )
         return self.session
 
     def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None, exc_tb: TracebackType | None) -> None:
